@@ -1,0 +1,4 @@
+integer x-1 = 1;
+function SOMA(integer a) {
+RETURN a +
+}

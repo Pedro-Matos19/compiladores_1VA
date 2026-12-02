@@ -1,0 +1,40 @@
+integer x = 1;
+boolean flag = True;
+
+function SOMA(integer a, integer b) {
+    integer r = a + b * 2;
+    RETURN r;
+}
+
+function ZERO() {
+    RETURN 0;
+}
+
+procedure IMPRIME(integer n) {
+    PRINT(n);
+    PRINT(10);
+}
+
+procedure LINHA() {
+    PRINT(0);
+}
+
+x = SOMA(x, 2);
+flag = x >= 1;
+
+IF (flag == True) {
+    IMPRIME(x);
+} ELSE {
+    LINHA();
+    PRINT(ZERO());
+}
+
+WHILE (x > 0) {
+    IF (x == 1) {
+        BREAK;
+    }
+    IF (flag == False) {
+        CONTINUE;
+    }
+    x = x - 1;
+}
