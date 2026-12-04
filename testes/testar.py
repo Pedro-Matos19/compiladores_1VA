@@ -5,11 +5,11 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-RAIZ = Path(__file__).resolve().parent
+RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
 
-from compilador import compilar
-from parser import descrever_expressao, formatar_arvore
+from analisador import compilar
+from analisador.parser import descrever_expressao, formatar_arvore
 
 FALHAS = 0
 PASSOS = 0

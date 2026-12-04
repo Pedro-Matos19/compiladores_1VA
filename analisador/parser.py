@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from lexer import Token
+from .lexer import Token
 
 RELACIONAIS = {"IGUAL_IGUAL", "DIFERENTE", "MENOR", "MENOR_IGUAL", "MAIOR", "MAIOR_IGUAL"}
 PRIMEIROS_COMANDO = {"VARIAVEL", "ROTINA", "IF", "WHILE", "PRINT", "RETURN", "BREAK", "CONTINUE"}

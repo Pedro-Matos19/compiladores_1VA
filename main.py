@@ -3,8 +3,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from compilador import compilar
-from parser import formatar_arvore
+from analisador import compilar
+from analisador.parser import formatar_arvore
 
 
 def imprimir_tokens(tokens) -> None:

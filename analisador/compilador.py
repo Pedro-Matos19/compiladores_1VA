@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from lexer import AnalisadorLexico, Token
-from parser import AnalisadorSintatico, No
+from .lexer import AnalisadorLexico, Token
+from .parser import AnalisadorSintatico, No
 
 
 class Resultado:
