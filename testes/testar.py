@@ -1,5 +1,3 @@
-"""Testes do analisador léxico e do analisador sintático."""
-
 from __future__ import annotations
 
 import sys

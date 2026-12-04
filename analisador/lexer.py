@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import re
 
-"""aqui a gente define palavras reservadas"""
 RESERVADAS = {
     "integer": "INTEGER",
     "boolean": "BOOLEAN",

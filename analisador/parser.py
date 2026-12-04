@@ -25,7 +25,7 @@ class No:
 
 
 class Falha:
-    """A construção falhou e a mensagem já foi registrada."""
+    pass
 
 
 class AnalisadorSintatico:
@@ -35,7 +35,6 @@ class AnalisadorSintatico:
         self.erros: list[str] = []
 
     def analisar(self) -> No:
-        # <programa> ::= { <declaração> | <sub-rotina> | <comando> }
         return self.programa()
 
     def atual(self) -> Token:
@@ -145,7 +144,6 @@ class AnalisadorSintatico:
         return No("programa", linha=1, itens=itens)
 
     def declaracao(self) -> No | None:
-        # <declaração> ::= <tipo> <variável> [ = <expressão> ] ;
         tipo = self.avancar()
         if not self.olhar("VARIAVEL"):
             if self.olhar("MENOS"):
@@ -183,8 +181,6 @@ class AnalisadorSintatico:
         )
 
     def subrotina(self) -> No | None:
-        # <sub-rotina> ::= function <rotina> ( <parâmetros> ) '{' <corpo> '}'
-        #               | procedure <rotina> ( <parâmetros> ) '{' <corpo> '}'
         especie = self.avancar()
         if not self.olhar("ROTINA"):
             self.registrar(
@@ -220,7 +216,6 @@ class AnalisadorSintatico:
         )
 
     def parametros(self) -> list[No] | None:
-        # <parâmetros> ::= [ <parâmetro> { , <parâmetro> } ]
         if self.olhar("RPAREN"):
             return []
         lista: list[No] = []
@@ -238,7 +233,6 @@ class AnalisadorSintatico:
             return None
 
     def parametro(self) -> No | None:
-        # <parâmetro> ::= <tipo> <variável>
         if self.atual().tipo not in ("INTEGER", "BOOLEAN"):
             self.registrar(
                 f'esperado parâmetro (integer ou boolean seguido do nome), encontrado "{self._visivel()}"'
@@ -252,7 +246,6 @@ class AnalisadorSintatico:
         return No("parametro", linha=tipo.linha, tipo_var=tipo.lexema, nome=nome.lexema)
 
     def corpo(self) -> list[No]:
-        # <corpo> ::= { <declaração> | <comando> }
         itens: list[No] = []
         while self.atual().tipo not in ("RCHAVE", "EOF"):
             inicio = self.i
@@ -272,8 +265,6 @@ class AnalisadorSintatico:
         return itens
 
     def comando(self) -> No | None:
-        # <comando> ::= <atribuição> | <chamada> | <condicional> | <enquanto>
-        #             | <impressão> | <retorno> | <desvio>
         tipo = self.atual().tipo
         if tipo == "VARIAVEL":
             return self.atribuicao()
@@ -293,7 +284,6 @@ class AnalisadorSintatico:
         return None
 
     def atribuicao(self) -> No | None:
-        # <atribuição> ::= <variável> = <expressão> ;
         nome = self.avancar()
         if self.consumir("IGUAL") is None:
             self._encerrar_comando_falho()
@@ -308,7 +298,6 @@ class AnalisadorSintatico:
         return No("atribuicao", linha=nome.linha, nome=nome.lexema, valor=expressao)
 
     def chamada(self) -> No | None:
-        # <chamada> ::= <rotina> ( <argumentos> ) ;
         nome = self.avancar()
         chamada = self._chamada_de_rotina(nome)
         if not isinstance(chamada, No):
@@ -320,7 +309,6 @@ class AnalisadorSintatico:
         return chamada
 
     def argumentos(self) -> list[No] | None:
-        # <argumentos> ::= [ <expressão> { , <expressão> } ]
         if self.olhar("RPAREN"):
             return []
         lista: list[No] = []
@@ -338,7 +326,6 @@ class AnalisadorSintatico:
             return None
 
     def condicional(self) -> No | None:
-        # <condicional> ::= IF ( <expressão> ) '{' <corpo> '}' [ ELSE '{' <corpo> '}' ]
         inicio = self.avancar()
         if not self._abrir_bloco_de_condicao():
             return None
@@ -367,7 +354,6 @@ class AnalisadorSintatico:
         return No("condicional", linha=inicio.linha, condicao=condicao, entao=entao, senao=senao)
 
     def enquanto(self) -> No | None:
-        # <enquanto> ::= WHILE ( <expressão> ) '{' <corpo> '}'
         inicio = self.avancar()
         if not self._abrir_bloco_de_condicao():
             return None
@@ -393,7 +379,6 @@ class AnalisadorSintatico:
         return True
 
     def impressao(self) -> No | None:
-        # <impressão> ::= PRINT ( <expressão> ) ;
         inicio = self.avancar()
         if self.consumir("LPAREN") is None:
             self._encerrar_comando_falho()
@@ -411,7 +396,6 @@ class AnalisadorSintatico:
         return No("impressao", linha=inicio.linha, valor=expressao)
 
     def retorno(self) -> No | None:
-        # <retorno> ::= RETURN <expressão> ;
         inicio = self.avancar()
         expressao = self.exigir_expressao()
         if not isinstance(expressao, No):
@@ -423,7 +407,6 @@ class AnalisadorSintatico:
         return No("retorno", linha=inicio.linha, valor=expressao)
 
     def desvio(self) -> No | None:
-        # <desvio> ::= BREAK ; | CONTINUE ;
         token = self.avancar()
         if self.consumir("PONTO_VIRGULA") is None:
             self._encerrar_comando_falho()
@@ -438,7 +421,6 @@ class AnalisadorSintatico:
         return expressao
 
     def expressao(self) -> No | Falha | None:
-        # <expressão> ::= <expressão simples> [ <op-rel> <expressão simples> ]
         esquerda = self.expressao_simples()
         if not isinstance(esquerda, No):
             return esquerda
@@ -465,7 +447,6 @@ class AnalisadorSintatico:
         return esquerda
 
     def expressao_simples(self) -> No | Falha | None:
-        # <expressão simples> ::= <termo> { ( + | - ) <termo> }
         no = self.termo()
         if not isinstance(no, No):
             return no
@@ -486,7 +467,6 @@ class AnalisadorSintatico:
         return no
 
     def termo(self) -> No | Falha | None:
-        # <termo> ::= <fator> { ( * | / ) <fator> }
         no = self.fator()
         if not isinstance(no, No):
             return no
@@ -507,8 +487,6 @@ class AnalisadorSintatico:
         return no
 
     def fator(self) -> No | Falha | None:
-        # <fator> ::= <número> | True | False | ( <expressão> ) | <variável>
-        #           | <rotina> ( <argumentos> )
         token = self.atual()
         if token.tipo == "NUMERO":
             self.avancar()
