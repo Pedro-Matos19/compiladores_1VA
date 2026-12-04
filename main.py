@@ -5,18 +5,20 @@ from pathlib import Path
 
 from analisador import compilar
 from analisador.parser import formatar_arvore
+from analisador.relatorio import (
+    CABECALHO,
+    contar_tokens,
+    formatar_erros,
+    formatar_tokens,
+    gerar_relatorio,
+    salvar_relatorio,
+)
+
+PASTA_SAIDAS = Path(__file__).resolve().parent / "saidas"
 
 
-def imprimir_tokens(tokens) -> None:
-    print(f"{'Linha':>5}  {'Coluna':>6}  {'Token':<16} Lexema")
-    print("-" * 52)
-    quantidade = 0
-    for token in tokens:
-        if token.tipo == "EOF":
-            continue
-        quantidade += 1
-        print(f"{token.linha:>5}  {token.coluna:>6}  {token.tipo:<16} {token.lexema}")
-    print(f"\n{quantidade} tokens.")
+def imprimir(linhas: list[str]) -> None:
+    print("\n".join(linhas))
 
 
 def perguntar_sim_ou_nao(pergunta: str) -> bool:
@@ -33,52 +35,41 @@ def perguntar_sim_ou_nao(pergunta: str) -> bool:
         print('Responda "s" para sim ou "n" para não.')
 
 
-def imprimir_erros(titulo: str, erros: list[str], fonte: str) -> None:
-    linhas = fonte.splitlines()
-    print(titulo)
-    for erro in erros:
-        print(f"  {erro}")
-        numero = _numero_da_linha(erro)
-        if numero is not None and 1 <= numero <= len(linhas):
-            print(f"    {linhas[numero - 1].rstrip()}")
-
-
-def _numero_da_linha(erro: str) -> int | None:
-    if not erro.startswith("linha "):
-        return None
-    inicio = erro.split(":", 1)[0].removeprefix("linha ").strip()
-    if inicio.isdigit():
-        return int(inicio)
-    return None
-
-
 def analisar_arquivo(caminho: Path) -> int:
     fonte = caminho.read_text(encoding="utf-8-sig")
-    print("1ª VA de Compiladores — UFAPE")
-    print("Analisador léxico e sintático")
+    imprimir(CABECALHO)
     print(f"Arquivo: {caminho}")
     print()
     resultado = compilar(fonte)
+    codigo = mostrar_no_terminal(fonte, resultado)
 
+    destino = PASTA_SAIDAS / f"{caminho.stem}_saida.txt"
+    salvar_relatorio(destino, gerar_relatorio(caminho, fonte, resultado))
+    print()
+    print(f"Relatório completo salvo em: {destino}")
+    return codigo
+
+
+def mostrar_no_terminal(fonte: str, resultado) -> int:
     print("Analisador léxico")
     if resultado.erros_lexicos:
-        imprimir_tokens(resultado.tokens)
+        imprimir(formatar_tokens(resultado.tokens))
         print()
-        imprimir_erros("Erros léxicos:", resultado.erros_lexicos, fonte)
+        imprimir(formatar_erros("Erros léxicos:", resultado.erros_lexicos, fonte))
         print("\nAnálise sintática não iniciada.")
         return 1
 
-    quantidade = sum(1 for token in resultado.tokens if token.tipo != "EOF")
+    quantidade = contar_tokens(resultado.tokens)
     if perguntar_sim_ou_nao(f"Análise léxica concluída: {quantidade} tokens gerados. Deseja ver os tokens gerados? (s/n) "):
         print()
-        imprimir_tokens(resultado.tokens)
+        imprimir(formatar_tokens(resultado.tokens))
     else:
         print("Análise léxica concluída sem erros.")
     print()
 
     print("Analisador sintático")
     if resultado.erros_sintaticos:
-        imprimir_erros("Erros:", resultado.erros_sintaticos, fonte)
+        imprimir(formatar_erros("Erros:", resultado.erros_sintaticos, fonte))
         return 1
 
     if resultado.arvore is not None and perguntar_sim_ou_nao(
@@ -86,7 +77,7 @@ def analisar_arquivo(caminho: Path) -> int:
     ):
         print()
         print("Árvore sintática:")
-        print("\n".join(formatar_arvore(resultado.arvore)))
+        imprimir(formatar_arvore(resultado.arvore))
     else:
         print("Análise sintática concluída sem erros.")
     return 0
