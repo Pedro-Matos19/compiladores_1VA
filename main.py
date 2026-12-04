@@ -19,6 +19,20 @@ def imprimir_tokens(tokens) -> None:
     print(f"\n{quantidade} tokens.")
 
 
+def perguntar_sim_ou_nao(pergunta: str) -> bool:
+    while True:
+        try:
+            resposta = input(pergunta).strip().lower()
+        except EOFError:
+            print()
+            return False
+        if resposta in ("s", "sim"):
+            return True
+        if resposta in ("n", "nao", "não"):
+            return False
+        print('Responda "s" para sim ou "n" para não.')
+
+
 def imprimir_erros(titulo: str, erros: list[str], fonte: str) -> None:
     linhas = fonte.splitlines()
     print(titulo)
@@ -47,23 +61,34 @@ def analisar_arquivo(caminho: Path) -> int:
     resultado = compilar(fonte)
 
     print("Analisador léxico")
-    imprimir_tokens(resultado.tokens)
-    print()
     if resultado.erros_lexicos:
+        imprimir_tokens(resultado.tokens)
+        print()
         imprimir_erros("Erros léxicos:", resultado.erros_lexicos, fonte)
         print("\nAnálise sintática não iniciada.")
         return 1
+
+    quantidade = sum(1 for token in resultado.tokens if token.tipo != "EOF")
+    if perguntar_sim_ou_nao(f"Análise léxica concluída: {quantidade} tokens gerados. Deseja ver os tokens gerados? (s/n) "):
+        print()
+        imprimir_tokens(resultado.tokens)
+    else:
+        print("Análise léxica concluída sem erros.")
+    print()
 
     print("Analisador sintático")
     if resultado.erros_sintaticos:
         imprimir_erros("Erros:", resultado.erros_sintaticos, fonte)
         return 1
 
-    print("Programa aceito pela gramática.")
-    print()
-    print("Árvore sintática:")
-    if resultado.arvore is not None:
+    if resultado.arvore is not None and perguntar_sim_ou_nao(
+        "Análise sintática concluída: programa aceito pela gramática. Deseja ver a árvore sintática? (s/n) "
+    ):
+        print()
+        print("Árvore sintática:")
         print("\n".join(formatar_arvore(resultado.arvore)))
+    else:
+        print("Análise sintática concluída sem erros.")
     return 0
 
 
