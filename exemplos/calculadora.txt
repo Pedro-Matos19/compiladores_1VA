@@ -1,0 +1,62 @@
+function SOMA(integer a, integer b) {
+    RETURN a + b;
+}
+
+function SUBTRAI(integer a, integer b) {
+    RETURN a - b;
+}
+
+function MULTIPLICA(integer a, integer b) {
+    RETURN a * b;
+}
+
+function DIVIDE(integer a, integer b) {
+    IF (b == 0) {
+        PRINT(0);
+        RETURN 0;
+    }
+    RETURN a / b;
+}
+
+function POTENCIA(integer base, integer exp) {
+    integer res = 1;
+    WHILE (exp > 0) {
+        res = res * base;
+        exp = exp - 1;
+    }
+    RETURN res;
+}
+
+procedure CALCULADORA(integer op, integer a, integer b) {
+    integer resultado = 0;
+    IF (op == 1) {
+        resultado = SOMA(a, b);
+    } ELSE {
+        IF (op == 2) {
+            resultado = SUBTRAI(a, b);
+        } ELSE {
+            IF (op == 3) {
+                resultado = MULTIPLICA(a, b);
+            } ELSE {
+                IF (op == 4) {
+                    resultado = DIVIDE(a, b);
+                } ELSE {
+                    IF (op == 5) {
+                        resultado = POTENCIA(a, b);
+                    }
+                }
+            }
+        }
+    }
+    PRINT(resultado);
+}
+
+integer x = 12;
+integer y = 4;
+
+CALCULADORA(1, x, y);
+CALCULADORA(2, x, y);
+CALCULADORA(3, x, y);
+CALCULADORA(4, x, y);
+CALCULADORA(5, 2, 5);
+CALCULADORA(4, x, 0);
